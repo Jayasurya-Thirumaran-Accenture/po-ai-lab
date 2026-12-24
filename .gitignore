@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+out/*
+!out/.gitkeep
+!out/approved/
+out/approved/*
+!out/approved/.gitkeep
+requirements.lock
+node_modules/

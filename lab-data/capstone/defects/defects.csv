@@ -1,0 +1,7 @@
+key,summary,category,severity,status,found_in,description
+BONVOY-951,Member can add a third recipient,Missing Requirement,High,Open,SIT,Share screen accepts three recipients.
+BONVOY-952,Shared key still works after late checkout extension,Missing Requirement,Medium,Open,UAT,Key expiry not updated when checkout time changes.
+BONVOY-953,Member cannot remove a recipient in the app,Missing Requirement,Medium,Open,UAT,No way for the member to revoke a shared key.
+BONVOY-954,Invitation text truncated on small screens,UI,Low,Open,SIT,Text cut at 320 px.
+BONVOY-955,Acceptance notification not sent,Missing Requirement,Medium,Open,SIT,Member is not notified when a recipient accepts.
+BONVOY-956,Crash when Bluetooth is off,Code Defect,High,Open,SIT,App closes when opening the key with Bluetooth off.

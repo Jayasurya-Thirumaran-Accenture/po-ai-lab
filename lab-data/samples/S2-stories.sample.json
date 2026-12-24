@@ -1,0 +1,22 @@
+{
+  "epic": "Late Checkout Request (gate test sample)",
+  "stories": [
+    {
+      "id": "S2-BE-03",
+      "team": "Back End",
+      "summary": "Approve or decline late checkout using tier and forecast occupancy",
+      "story": "As a property system, I want to decide late checkout requests from tier and forecast occupancy, so that members get an instant, consistent answer.",
+      "acceptance_criteria": [
+        "Given a Platinum member and occupancy at or below 90%, When they request 16:00, Then the request is approved",
+        "Given a Gold member, When they request 15:00, Then the request is declined with reason TIME_EXCEEDS_TIER",
+        "Given occupancy above 90%, When any member requests, Then the request is declined with reason HIGH_OCCUPANCY",
+        "Given the occupancy service is unavailable, When a request arrives, Then it is queued for front-desk review and the member is told so"
+      ],
+      "dependencies": {"blocks": [], "blocked_by": []},
+      "estimate": {"points": 5, "reference": "BONVOY-412 (5)", "confidence": "M"},
+      "traces_to": ["FR-3", "R1", "R2", "R3"]
+    }
+  ],
+  "coverage": [{"fr": "FR-3", "stories": ["S2-BE-03"], "note": "gate test sample only"}],
+  "flags": []
+}

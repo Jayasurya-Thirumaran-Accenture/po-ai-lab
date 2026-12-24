@@ -1,0 +1,11 @@
+{
+  "name": "bonvoy-late-checkout-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic demo app for the PO/SM/Analyst LangChain lab. Contains deliberate design gaps for Stage 3.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=20" }
+}

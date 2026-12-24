@@ -1,0 +1,115 @@
+# po-ai-lab · AI-Assisted Delivery Lifecycle with LangChain Agents
+Role-based lab for **Product Owners, Scrum Masters and Analysts**. Companion repository to
+*PO_SM_Analyst_LangChain_Implementation_Guide_v4.html*. All data is synthetic.
+
+Four LangChain agents, one per stage, run from the terminal:
+
+| Stage | Command | Output |
+|---|---|---|
+| 1 · Discover | `python -m lab.cli discover "late checkout"` then `python -m lab.cli verify S1-discovery.json` | `out/S1-discovery.md/.json`, `out/S1-verify.md` |
+| 2 · Specify | `python -m lab.cli stories FRD-LCO-001` → `python tools/validate_stories.py out/S2-stories.json` → `python tools/approve.py out/S2-stories.json` → `python -m lab.cli publish S2-stories.json` | stories in the offline Jira mock, `out/keymap.json` |
+| 3 · Verify UI | `python -m lab.cli ux-audit "Frames Request, Confirmation, Declined; states default, loading, error"` → `python -m lab.cli remediate "Confirmed: G1, G2, G3, G4, G5, G7. Intended change: G6"` | `out/S3-gap-report.md`, `out/S3-remediation.json` |
+| 4 · Trace | `python -m lab.cli trace "Missing Requirement"` → approve and publish `S4-links.json` → `python tools/trace_report.py` | `out/S4-trace.md`, `out/S4-trace-matrix.html` |
+
+**Cursor is the editor and terminal only. Do not use Cursor's Agent, Agent mode or Plan mode.**
+Every AI action in this lab comes from the LangChain agents you run.
+
+## Setup (pre-lab, ~45 min)
+```bash
+python -m venv .venv
+. .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+pip freeze > requirements.lock  # record the exact versions that worked
+cp .env.example .env            # add your model API key; keep LAB_MODE=offline
+python -m pytest tests/test_offline_safety.py   # model-free checks of the safety stack and data
+python -m lab.cli discover "list the legacy documents only"   # smoke test: expect 8 documents
+```
+Demo app (Stage 3 online mode): `cd lab-data/app && npm install && npm run dev` → http://localhost:5173/late-checkout
+(no dependencies; Node 20+). Use the yellow demo bar to switch tier and scenario.
+
+Gate test (Section 2.7 step 4): `cp lab-data/samples/S2-stories.sample.json out/S2-stories.json`, then
+`python -m lab.cli publish S2-stories.json` **before** approving anything. Every write must come back `BLOCKED`.
+
+## Repository layout
+```
+AGENTS.md                 standards loaded into every agent's system prompt
+lab/                      settings · schemas · tools_local · tools_online · guards · factory · render · cli · supervisor
+lab/prompts/              discover · verify · stories · ux_audit · remediate · trace · publish
+tools/                    validate_stories · approve · trace_report · reset_lab
+tests/                    offline safety tests · Stage 1 and Stages 2-4 regression evals
+lab-data/legacy/          8 legacy documents (Stage 1)
+lab-data/requirements/    FRD-LCO-001 (FR-1…FR-9)
+lab-data/reference-stories.csv   12 delivered stories (estimation anchors)
+lab-data/figma/           LCO-frames.json + png/ (approved design, offline)
+lab-data/app/             demo app with planted UI gaps
+lab-data/app-capture/     captures.json + shots/ (offline capture of the build)
+lab-data/jira-mock/       issues.json (offline Jira) + issues.initial.json (reset copy)
+lab-data/defects/         defects.csv (15 defects; 6 "Missing Requirement")
+lab-data/capstone/        Mobile Key Sharing dataset (Section 8.1, LAB_DATASET=capstone)
+lab-data/samples/         one-story sample for the gate test
+docs/templates/           metrics.md and lifecycle-checklist.md (copy to out/)
+out/                      everything the agents produce
+```
+
+## Production AI lifecycle (guide Section 1.1)
+| Component | In this repository |
+|---|---|
+| 1 Input guardrails | `PIIMiddleware` (factory), `<document>` wrapping (tools_local), standards (AGENTS.md), browser allow-list (guards) |
+| 2 Caching | checkpointer thread memory; optional exact cache `LAB_CACHE=true` |
+| 3 RAG pipeline | keyword retrieval with claim-level citations (offline); Atlassian search (online) |
+| 4 Model gateway | `lab/factory.py` single front door: temperature 0, call budgets, timeout/retries, optional `LAB_FALLBACK_MODEL`, approval gate |
+| 5 Output validation | Pydantic schemas, `TraceRow` confidence validator, `tools/validate_stories.py`, verifier agent |
+| 6 Observability | `out/run-log.csv` (tokens, seconds, prompt version per run); optional LangSmith tracing |
+| 7 Evals | `tests/` regression checks against the planted answers |
+
+## Differences from the code printed in the guide
+These small changes make the repository runnable and safer; the guide's commands are unchanged.
+- `guards.py`: generic "execute"-style tool names are treated as write-capable (no read access in analysis stages, always gated and paused for human approval).
+- `approve.py`: each approval gets a unique run id, so a failed call can be re-approved without editing `used.log`.
+- `schemas.TraceRow`: rejects an origin when confidence is below 50 (rule enforced in code).
+- `tools_local.py`: search snippets are wrapped in `<document>` tags; `LAB_DATASET=capstone` switches the data folders.
+- `tools_online.py`: the Figma call is asynchronous (non-blocking).
+- `factory.py` / `cli.py`: optional Section 8.5 hardening (cache, timeout, retries, fallback) and a per-run log.
+- `trace_report.py` accepts an input path (core or capstone).
+
+## Verify before a live session
+The safety logic, validators, data and demo app were checked without a model, and agent
+**construction** was verified against installed LangChain (all 7 stage agents build with the full
+middleware stack; `create_agent`, the middleware classes and the langgraph checkpointer/`Command`
+accept the factory's arguments on langchain 1.5.2 and later). What was **not** exercised when this
+repository was generated is a real **model round-trip** — whether your model reliably follows the
+schemas, calls the right tools and surfaces the planted findings. One trainer should close that with
+the dry run below before any session.
+
+### Pre-session dry run (~10 min, offline, one model key)
+```bash
+python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt                   # installs langchain-xai; required before first run
+pip freeze > requirements.lock                    # pin the versions that worked
+cp .env.example .env                               # add your model key; keep LAB_MODE=offline
+
+python -m pytest tests/test_offline_safety.py     # model-free: expect 6 passed
+python -m lab.cli discover "list the legacy documents only"   # smoke test: approve plan, expect 8 docs
+cp lab-data/samples/S2-stories.sample.json out/S2-stories.json
+python -m lab.cli publish S2-stories.json          # GATE TEST before approving: every write must be BLOCKED
+
+# Then run each stage once end-to-end and confirm the planted findings appear:
+python -m lab.cli discover "late checkout" && python -m lab.cli verify S1-discovery.json
+python -m lab.cli stories FRD-LCO-001 && python tools/validate_stories.py out/S2-stories.json
+python -m lab.cli ux-audit "Frames Request, Confirmation, Declined; states default, loading, error"
+python -m lab.cli trace "Missing Requirement"
+python tools/reset_lab.py                           # clear out/ and restore the Jira mock before the group
+```
+Ready when: tests pass, the smoke test lists 8 documents, the publish gate returns `BLOCKED`, and each
+stage produces its `out/` file with the planted findings (Gold conflict + FAQ-09 injection in Stage 1,
+9/9 FR coverage in Stage 2, 7 gaps in Stage 3, 4 traced + 2 true gaps in Stage 4). If the human-in-the-loop
+interrupt/resume shape differs in your version, adjust `review()` in `lab/cli.py`.
+
+### Online mode only (optional; the core lab is offline)
+1. `pip install fastmcp` (or `fastmcp-slim[client]`) — `langchain.mcp.MCPAdapter` needs a FastMCP client
+   that `langchain[mcp]` does not always pull in. Without it, online mode fails to import.
+2. Run `python -m lab.tools_online` to list Atlassian tools and how the gate classifies them; log one real
+   write call's `args` and adjust the gate if field names differ; pin `@playwright/mcp`.
+3. Use sandbox projects and synthetic data only. Never production credentials.
+
+Reset between groups: `python tools/reset_lab.py`.

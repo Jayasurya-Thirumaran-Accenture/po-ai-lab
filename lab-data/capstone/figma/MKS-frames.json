@@ -1,0 +1,76 @@
+{
+  "_meta": {
+    "file": "Bonvoy \u00b7 Mobile Key Sharing (APPROVED v2)",
+    "synthetic": true,
+    "tokens": {
+      "color/primary": "#0E4C92",
+      "color/focus": "#0E4C92",
+      "space/card-padding": 24
+    }
+  },
+  "Share": {
+    "node_id": "40:101",
+    "elements": [
+      {
+        "name": "Title",
+        "text": "Share your key"
+      },
+      {
+        "name": "RecipientList",
+        "annotation": "Registered guests only; maximum 2 (FR-2)"
+      },
+      {
+        "name": "PrimaryButton",
+        "text": "Send invitation",
+        "fill": "color/primary"
+      }
+    ],
+    "states": {
+      "default": {
+        "focus": "2 px solid color/focus outline on keyboard focus"
+      },
+      "limit-reached": {
+        "elements": [
+          {
+            "name": "Hint",
+            "text": "You can share with up to 2 guests."
+          }
+        ],
+        "button": "Add guest disabled"
+      }
+    }
+  },
+  "Shared": {
+    "node_id": "40:140",
+    "elements": [
+      {
+        "name": "Title",
+        "text": "Key shared"
+      },
+      {
+        "name": "Body",
+        "text": "{name} can use the key until checkout on {date}."
+      }
+    ],
+    "states": {
+      "default": {}
+    }
+  },
+  "Revoke": {
+    "node_id": "40:160",
+    "elements": [
+      {
+        "name": "Title",
+        "text": "Remove access?"
+      },
+      {
+        "name": "DangerButton",
+        "text": "Remove",
+        "fill": "color/error"
+      }
+    ],
+    "states": {
+      "default": {}
+    }
+  }
+}

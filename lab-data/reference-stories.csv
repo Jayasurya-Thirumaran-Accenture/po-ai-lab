@@ -1,0 +1,13 @@
+key,team,type,summary,points
+BONVOY-401,Front End,Story,Show stay-specific benefit card in the app,3
+BONVOY-404,Front End,Story,Time-slot picker with tier-based limits for spa booking,5
+BONVOY-407,UX,Story,Design decline and error states for room upgrade request,3
+BONVOY-409,UX,Story,Accessibility review of booking flow (WCAG 2.2 AA),2
+BONVOY-412,Back End,Story,Rule-based approval service for room upgrade requests,5
+BONVOY-415,Back End,Story,Notify property system of approved guest request,3
+BONVOY-418,Back End,Story,Audit log of automated decisions,2
+BONVOY-421,QA,Story,Automated API tests for upgrade decision rules,3
+BONVOY-424,QA,Story,End-to-end app tests for request and confirmation flow,5
+BONVOY-427,Front End,Story,Loading and error states for asynchronous request,2
+BONVOY-430,Back End,Story,Analytics events for request lifecycle without personal data,2
+BONVOY-433,QA,Story,Accessibility regression tests with keyboard and screen reader,3

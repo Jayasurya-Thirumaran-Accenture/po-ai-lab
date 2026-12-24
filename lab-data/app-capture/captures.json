@@ -1,0 +1,160 @@
+{
+  "_meta": {
+    "app_url": "http://localhost:5173/late-checkout",
+    "captured": "2026-11-02",
+    "note": "Offline capture of the built demo app (synthetic)"
+  },
+  "Request/default": {
+    "screenshot": "shots/req.png",
+    "visible_text": [
+      "Late checkout",
+      "Stay a little longer on your departure day. Member M-20417 · Departure tomorrow.",
+      "Checkout time",
+      "Submit"
+    ],
+    "computed": {
+      "card": {
+        "padding": "24px",
+        "border-radius": "12px",
+        "background-color": "rgb(255, 255, 255)"
+      },
+      "button#submit": {
+        "background-color": "rgb(26, 115, 232)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "8px",
+        "font-size": "16px",
+        "font-weight": "600"
+      },
+      "select#time": {
+        "outline": "none"
+      }
+    },
+    "a11y_tree": [
+      {
+        "role": "heading",
+        "name": "Late checkout",
+        "level": 1
+      },
+      {
+        "role": "combobox",
+        "name": "Checkout time"
+      },
+      {
+        "role": "button",
+        "name": "Submit"
+      }
+    ]
+  },
+  "Request/picker-open": {
+    "screenshot": "shots/req-picker.png",
+    "tier": "Platinum (also Gold)",
+    "options": [
+      "12:30",
+      "13:00",
+      "13:30",
+      "14:00",
+      "14:30",
+      "15:00",
+      "15:30",
+      "16:00",
+      "16:30",
+      "17:00",
+      "17:30",
+      "18:00"
+    ]
+  },
+  "Request/keyboard-focus": {
+    "screenshot": "shots/req-focus.png",
+    "steps": "Tab to the time picker, then Tab to the button",
+    "computed": {
+      "select#time:focus": {
+        "outline": "none",
+        "box-shadow": "none"
+      },
+      "button#submit:focus": {
+        "outline": "none",
+        "box-shadow": "none"
+      }
+    },
+    "observation": "No visible change when elements receive keyboard focus"
+  },
+  "Request/loading": {
+    "screenshot": "shots/req-loading.png",
+    "steps": "Click Submit; capture at 300 ms while the decision request (1.2 s) is pending",
+    "visible_text": [
+      "Late checkout",
+      "Checkout time",
+      "Submit"
+    ],
+    "a11y_tree": [
+      {
+        "role": "button",
+        "name": "Submit",
+        "disabled": false
+      }
+    ],
+    "observation": "Screen unchanged; no spinner, status text or live region; button stays enabled"
+  },
+  "Request/error": {
+    "screenshot": "shots/req-error.png",
+    "steps": "Scenario: occupancy service down",
+    "visible_text": [
+      "Something went wrong",
+      "We couldn't check availability. Your request was sent to the front desk.",
+      "Back"
+    ]
+  },
+  "Confirmation/default": {
+    "screenshot": "shots/confirm.png",
+    "visible_text": [
+      "You're all set",
+      "Your late checkout is confirmed until 16:00.",
+      "Done"
+    ],
+    "computed": {
+      "card.confirm": {
+        "padding": "16px",
+        "border-radius": "12px"
+      },
+      "button": {
+        "background-color": "rgb(26, 115, 232)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "8px",
+        "font-size": "16px",
+        "font-weight": "600"
+      }
+    },
+    "a11y_tree": [
+      {
+        "role": "heading",
+        "name": "You're all set",
+        "level": 1
+      },
+      {
+        "role": "button",
+        "name": "Done"
+      }
+    ],
+    "observation": "Card padding measured at 16px"
+  },
+  "Declined/default": {
+    "screenshot": "shots/declined.png",
+    "steps": "Scenario: busy day (94%), Platinum, 16:00",
+    "api_response": {
+      "status": "declined",
+      "reason": "HIGH_OCCUPANCY",
+      "occupancy": 94
+    },
+    "visible_text": [
+      "Request declined",
+      "We couldn't approve your request.",
+      "Back"
+    ],
+    "computed": {
+      "card": {
+        "padding": "24px"
+      }
+    },
+    "observation": "Reason and alternative time not displayed although the API returns a reason"
+  }
+}

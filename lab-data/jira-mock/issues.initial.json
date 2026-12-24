@@ -1,0 +1,233 @@
+[
+  {
+    "key": "BONVOY-401",
+    "type": "Story",
+    "status": "Done",
+    "summary": "Show stay-specific benefit card in the app",
+    "team": "Front End",
+    "points": 3
+  },
+  {
+    "key": "BONVOY-404",
+    "type": "Story",
+    "status": "Done",
+    "summary": "Time-slot picker with tier-based limits for spa booking",
+    "team": "Front End",
+    "points": 5
+  },
+  {
+    "key": "BONVOY-407",
+    "type": "Story",
+    "status": "Done",
+    "summary": "Design decline and error states for room upgrade request",
+    "team": "UX",
+    "points": 3
+  },
+  {
+    "key": "BONVOY-409",
+    "type": "Story",
+    "status": "Done",
+    "summary": "Accessibility review of booking flow (WCAG 2.2 AA)",
+    "team": "UX",
+    "points": 2
+  },
+  {
+    "key": "BONVOY-412",
+    "type": "Story",
+    "status": "Done",
+    "summary": "Rule-based approval service for room upgrade requests",
+    "team": "Back End",
+    "points": 5
+  },
+  {
+    "key": "BONVOY-415",
+    "type": "Story",
+    "status": "Done",
+    "summary": "Notify property system of approved guest request",
+    "team": "Back End",
+    "points": 3
+  },
+  {
+    "key": "BONVOY-418",
+    "type": "Story",
+    "status": "Done",
+    "summary": "Audit log of automated decisions",
+    "team": "Back End",
+    "points": 2
+  },
+  {
+    "key": "BONVOY-421",
+    "type": "Story",
+    "status": "Done",
+    "summary": "Automated API tests for upgrade decision rules",
+    "team": "QA",
+    "points": 3
+  },
+  {
+    "key": "BONVOY-424",
+    "type": "Story",
+    "status": "Done",
+    "summary": "End-to-end app tests for request and confirmation flow",
+    "team": "QA",
+    "points": 5
+  },
+  {
+    "key": "BONVOY-427",
+    "type": "Story",
+    "status": "Done",
+    "summary": "Loading and error states for asynchronous request",
+    "team": "Front End",
+    "points": 2
+  },
+  {
+    "key": "BONVOY-430",
+    "type": "Story",
+    "status": "Done",
+    "summary": "Analytics events for request lifecycle without personal data",
+    "team": "Back End",
+    "points": 2
+  },
+  {
+    "key": "BONVOY-433",
+    "type": "Story",
+    "status": "Done",
+    "summary": "Accessibility regression tests with keyboard and screen reader",
+    "team": "QA",
+    "points": 3
+  },
+  {
+    "key": "BONVOY-901",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Time picker lets a Gold member choose 18:00",
+    "defect_category": "Missing Requirement",
+    "severity": "High",
+    "description": "Picker offers times up to 18:00 for every tier; expected tier maximum."
+  },
+  {
+    "key": "BONVOY-902",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Confirmation email subject shows template placeholder",
+    "defect_category": "Code Defect",
+    "severity": "Medium",
+    "description": "Subject reads {{property_name}}."
+  },
+  {
+    "key": "BONVOY-903",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Request button misaligned on small phones",
+    "defect_category": "UI",
+    "severity": "Low",
+    "description": "Button overflows at 320 px width."
+  },
+  {
+    "key": "BONVOY-904",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Declined screen shows no reason",
+    "defect_category": "Missing Requirement",
+    "severity": "Medium",
+    "description": "Member sees \"Declined\" with no explanation or alternative time."
+  },
+  {
+    "key": "BONVOY-905",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Analytics event sent twice on approval",
+    "defect_category": "Code Defect",
+    "severity": "Low",
+    "description": "Duplicate approve event."
+  },
+  {
+    "key": "BONVOY-906",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Slow decision response under load",
+    "defect_category": "Performance",
+    "severity": "Medium",
+    "description": "p95 decision time 4.8 s at 200 requests per second."
+  },
+  {
+    "key": "BONVOY-907",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Housekeeping not told about approved late checkouts until noon",
+    "defect_category": "Missing Requirement",
+    "severity": "High",
+    "description": "Approved requests reach the housekeeping board only at the 12:00 refresh."
+  },
+  {
+    "key": "BONVOY-908",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Override reason not saved in PMS",
+    "defect_category": "Code Defect",
+    "severity": "Medium",
+    "description": "Override reason field is empty after save."
+  },
+  {
+    "key": "BONVOY-909",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Wrong font weight on confirmation title",
+    "defect_category": "UI",
+    "severity": "Low",
+    "description": "Title uses 400 instead of 600."
+  },
+  {
+    "key": "BONVOY-910",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Requests declined at 85% occupancy at some hotels",
+    "defect_category": "Missing Requirement",
+    "severity": "Medium",
+    "description": "Some properties use same-night occupancy and others use the departure-night forecast."
+  },
+  {
+    "key": "BONVOY-911",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Silver member can open the request page by deep link",
+    "defect_category": "Code Defect",
+    "severity": "High",
+    "description": "Eligibility check only hides the menu option."
+  },
+  {
+    "key": "BONVOY-912",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Resort guests approved for 16:00 although resort is full",
+    "defect_category": "Missing Requirement",
+    "severity": "High",
+    "description": "Resort front desks expected availability-only handling; app applied tier times."
+  },
+  {
+    "key": "BONVOY-913",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Audit record missing occupancy value",
+    "defect_category": "Data",
+    "severity": "Medium",
+    "description": "Occupancy field null in 3% of records."
+  },
+  {
+    "key": "BONVOY-914",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Screen reader reads time options as numbers only",
+    "defect_category": "UI",
+    "severity": "Medium",
+    "description": "Options announced as \"1 4 0 0\"."
+  },
+  {
+    "key": "BONVOY-915",
+    "type": "Bug",
+    "status": "Open",
+    "summary": "Same-day request at 11:30 accepted but room already assigned",
+    "defect_category": "Missing Requirement",
+    "severity": "High",
+    "description": "No cut-off time for requests on the day of departure."
+  }
+]

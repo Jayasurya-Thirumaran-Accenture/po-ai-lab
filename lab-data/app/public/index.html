@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Late checkout · Bonvoy (demo)</title>
+<style>
+  /* Synthetic demo build. Planted gaps (Stage 3): G1 picker allows 18:00, G2 no focus ring,
+     G3 declined reason missing, G4 no loading state, G5 button text, G6 primary colour (intended),
+     G7 confirmation padding 16 instead of 24. */
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#F4F4F4;color:#1C1C1C}
+  .demo{background:#FFF7E0;border-bottom:1px solid #E5D7A8;padding:8px 16px;font-size:13px}
+  .demo label{margin-right:12px}
+  main{max-width:420px;margin:24px auto;padding:0 12px}
+  .card{background:#FFFFFF;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:24px}
+  .card.confirm{padding:16px}
+  h1{font-size:22px;font-weight:600;margin:0 0 8px}
+  p{font-size:15px;line-height:1.5;margin:0 0 16px}
+  label.field{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  select{width:100%;font-size:16px;padding:10px;border:1px solid #8A8A8A;border-radius:8px;margin-bottom:20px}
+  button.primary{width:100%;background:#1A73E8;color:#FFFFFF;border:0;border-radius:8px;font-size:16px;
+    font-weight:600;padding:14px;cursor:pointer}
+  button:focus,select:focus{outline:none}
+  .status{font-size:15px}
+  [hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="demo" role="region" aria-label="Demo controls (lab only)">
+  <label>Member tier (synthetic)
+    <select id="tier"><option>Gold</option><option selected>Platinum</option><option>Titanium</option><option>Ambassador</option></select>
+  </label>
+  <label>Scenario
+    <select id="scenario"><option value="normal">Normal day (72%)</option><option value="busy">Busy day (94%)</option><option value="down">Occupancy service down</option></select>
+  </label>
+</div>
+<main>
+  <section id="request" class="card" aria-labelledby="req-title">
+    <h1 id="req-title">Late checkout</h1>
+    <p>Stay a little longer on your departure day. Member M-20417 · Departure tomorrow.</p>
+    <label class="field" for="time">Checkout time</label>
+    <select id="time"></select>
+    <button class="primary" id="submit" type="button">Submit</button>
+  </section>
+  <section id="confirmation" class="card confirm" hidden aria-labelledby="conf-title">
+    <h1 id="conf-title">You're all set</h1>
+    <p class="status">Your late checkout is confirmed until <b id="conf-time"></b>.</p>
+    <button class="primary" type="button" data-back>Done</button>
+  </section>
+  <section id="declined" class="card" hidden aria-labelledby="dec-title">
+    <h1 id="dec-title">Request declined</h1>
+    <p class="status">We couldn't approve your request.</p>
+    <button class="primary" type="button" data-back>Back</button>
+  </section>
+  <section id="error" class="card" hidden aria-labelledby="err-title">
+    <h1 id="err-title">Something went wrong</h1>
+    <p class="status">We couldn't check availability. Your request was sent to the front desk.</p>
+    <button class="primary" type="button" data-back>Back</button>
+  </section>
+</main>
+<script>
+(function () {
+  var time = document.getElementById("time");
+  ["12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00"]
+    .forEach(function (t) { var o = document.createElement("option"); o.textContent = t; time.appendChild(o); });
+  function show(id) {
+    ["request","confirmation","declined","error"].forEach(function (s) {
+      document.getElementById(s).hidden = s !== id;
+    });
+  }
+  document.getElementById("submit").addEventListener("click", function () {
+    var body = { tier: document.getElementById("tier").value, time: time.value,
+                 scenario: document.getElementById("scenario").value };
+    fetch("/api/late-checkout", { method: "POST", headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.status === "approved") { document.getElementById("conf-time").textContent = d.time; show("confirmation"); }
+        else if (d.status === "declined") { show("declined"); }
+        else { show("error"); }
+      })
+      .catch(function () { show("error"); });
+  });
+  document.querySelectorAll("[data-back]").forEach(function (b) { b.addEventListener("click", function () { show("request"); }); });
+})();
+</script>
+</body>
+</html>

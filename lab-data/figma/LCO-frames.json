@@ -1,0 +1,155 @@
+{
+  "_meta": {
+    "file": "Bonvoy · Late Checkout (APPROVED v3)",
+    "status": "Approved for build",
+    "synthetic": true,
+    "node_ids": {
+      "Request": "12:301",
+      "Confirmation": "12:340",
+      "Declined": "12:362"
+    },
+    "tokens": {
+      "color/primary": "#0E4C92",
+      "color/on-primary": "#FFFFFF",
+      "color/surface": "#FFFFFF",
+      "color/text": "#1C1C1C",
+      "color/focus": "#0E4C92",
+      "color/error": "#B42318",
+      "space/card-padding": 24,
+      "radius/card": 12,
+      "radius/button": 8
+    }
+  },
+  "Request": {
+    "node_id": "12:301",
+    "png": "png/Request.png",
+    "layout": {
+      "card_padding": "24 (space/card-padding)",
+      "card_radius": "12 (radius/card)",
+      "field_gap": 20
+    },
+    "elements": [
+      {
+        "name": "Title",
+        "text": "Late checkout",
+        "fontSize": 22,
+        "fontWeight": 600,
+        "fill": "color/text"
+      },
+      {
+        "name": "Body",
+        "text": "Stay a little longer on your departure day.",
+        "fontSize": 15
+      },
+      {
+        "name": "TimePicker",
+        "label": "Checkout time",
+        "options": "12:30 to tier maximum in 30-minute steps",
+        "annotation": "Max 14:00 for Gold, 16:00 for Platinum and above (FR-2)"
+      },
+      {
+        "name": "PrimaryButton",
+        "text": "Request late checkout",
+        "fill": "color/primary",
+        "textFill": "color/on-primary",
+        "radius": "radius/button",
+        "fontSize": 16,
+        "fontWeight": 600
+      }
+    ],
+    "states": {
+      "default": {
+        "focus": "Every interactive element shows a 2 px solid color/focus outline with 2 px offset on keyboard focus (FR-9)"
+      },
+      "loading": {
+        "png": "png/Request-loading.png",
+        "elements": [
+          {
+            "name": "Spinner",
+            "accessibleName": "Checking availability"
+          },
+          {
+            "name": "StatusText",
+            "text": "Checking availability…",
+            "aria-live": "polite"
+          }
+        ],
+        "button": "disabled while loading"
+      },
+      "error": {
+        "png": "png/Request-error.png",
+        "elements": [
+          {
+            "name": "Title",
+            "text": "Something went wrong"
+          },
+          {
+            "name": "Body",
+            "text": "We couldn't check availability. Your request was sent to the front desk."
+          }
+        ]
+      }
+    }
+  },
+  "Confirmation": {
+    "node_id": "12:340",
+    "png": "png/Confirmation.png",
+    "layout": {
+      "card_padding": "24 (space/card-padding)",
+      "card_radius": "12 (radius/card)"
+    },
+    "elements": [
+      {
+        "name": "Title",
+        "text": "You're all set",
+        "fontSize": 22,
+        "fontWeight": 600
+      },
+      {
+        "name": "Body",
+        "text": "Your late checkout is confirmed until {time}."
+      },
+      {
+        "name": "PrimaryButton",
+        "text": "Done",
+        "fill": "color/primary"
+      }
+    ],
+    "states": {
+      "default": {}
+    }
+  },
+  "Declined": {
+    "node_id": "12:362",
+    "png": "png/Declined.png",
+    "layout": {
+      "card_padding": "24 (space/card-padding)"
+    },
+    "elements": [
+      {
+        "name": "Title",
+        "text": "Request declined",
+        "fontSize": 22,
+        "fontWeight": 600
+      },
+      {
+        "name": "Reason",
+        "text": "{reason in plain language}, e.g. 'The hotel is expected to be full on your departure day.'",
+        "annotation": "FR-5"
+      },
+      {
+        "name": "Alternative",
+        "text": "The latest time we can offer is {latest}.",
+        "annotation": "FR-5, shown only when an alternative exists"
+      },
+      {
+        "name": "PrimaryButton",
+        "text": "Back",
+        "fill": "color/primary"
+      }
+    ],
+    "states": {
+      "default": {}
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Pin exact versions in your fork after the first successful install (pip freeze > requirements.lock)
+langchain[mcp]>=1.7        # create_agent, middleware, langchain.mcp.MCPAdapter (beta)
+langgraph>=1.0             # checkpointer + interrupts used by human-in-the-loop
+langchain-xai              # default model provider; swap for langchain-openai, langchain-anthropic, ...
+httpx
+python-dotenv
+pydantic>=2
+pytest                     # regression evals (tests/)
+
+# Online mode only (LAB_MODE=online). The core 3-hour lab is offline and does NOT need these.
+# langchain.mcp.MCPAdapter needs a FastMCP client, which langchain[mcp] does not always pull in;
+# install it explicitly before using the Atlassian Rovo or Playwright MCP servers.
+fastmcp                    # required by langchain.mcp.MCPAdapter (online mode); or: fastmcp-slim[client]

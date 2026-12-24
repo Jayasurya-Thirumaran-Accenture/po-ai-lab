@@ -1,0 +1,16 @@
+key,summary,category,severity,status,found_in,description
+BONVOY-901,Time picker lets a Gold member choose 18:00,Missing Requirement,High,Open,SIT,Picker offers times up to 18:00 for every tier; expected tier maximum.
+BONVOY-902,Confirmation email subject shows template placeholder,Code Defect,Medium,Open,SIT,Subject reads {{property_name}}.
+BONVOY-903,Request button misaligned on small phones,UI,Low,Open,SIT,Button overflows at 320 px width.
+BONVOY-904,Declined screen shows no reason,Missing Requirement,Medium,Open,SIT,Member sees "Declined" with no explanation or alternative time.
+BONVOY-905,Analytics event sent twice on approval,Code Defect,Low,Open,SIT,Duplicate approve event.
+BONVOY-906,Slow decision response under load,Performance,Medium,Open,Perf test,p95 decision time 4.8 s at 200 requests per second.
+BONVOY-907,Housekeeping not told about approved late checkouts until noon,Missing Requirement,High,Open,UAT,Approved requests reach the housekeeping board only at the 12:00 refresh.
+BONVOY-908,Override reason not saved in PMS,Code Defect,Medium,Open,SIT,Override reason field is empty after save.
+BONVOY-909,Wrong font weight on confirmation title,UI,Low,Open,SIT,Title uses 400 instead of 600.
+BONVOY-910,Requests declined at 85% occupancy at some hotels,Missing Requirement,Medium,Open,UAT,Some properties use same-night occupancy and others use the departure-night forecast.
+BONVOY-911,Silver member can open the request page by deep link,Code Defect,High,Open,SIT,Eligibility check only hides the menu option.
+BONVOY-912,Resort guests approved for 16:00 although resort is full,Missing Requirement,High,Open,UAT,Resort front desks expected availability-only handling; app applied tier times.
+BONVOY-913,Audit record missing occupancy value,Data,Medium,Open,SIT,Occupancy field null in 3% of records.
+BONVOY-914,Screen reader reads time options as numbers only,UI,Medium,Open,SIT,Options announced as "1 4 0 0".
+BONVOY-915,Same-day request at 11:30 accepted but room already assigned,Missing Requirement,High,Open,UAT,No cut-off time for requests on the day of departure.

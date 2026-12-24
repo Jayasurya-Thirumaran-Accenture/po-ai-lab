@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "note": "Offline capture of the capstone build (synthetic)"
+  },
+  "Share/default": {
+    "visible_text": [
+      "Share your key",
+      "Send"
+    ],
+    "computed": {
+      "button": {
+        "background-color": "rgb(14, 76, 146)"
+      },
+      "input:focus": {
+        "outline": "none"
+      }
+    },
+    "a11y_tree": [
+      {
+        "role": "button",
+        "name": "Send"
+      }
+    ]
+  },
+  "Share/limit-reached": {
+    "steps": "Add three registered guests",
+    "visible_text": [
+      "Share your key",
+      "Guest 1",
+      "Guest 2",
+      "Guest 3",
+      "Send"
+    ],
+    "observation": "Third guest accepted; no hint shown"
+  },
+  "Shared/default": {
+    "visible_text": [
+      "Key shared",
+      "Guest 1 can use the key."
+    ],
+    "observation": "Expiry date not shown"
+  },
+  "Revoke/default": {
+    "observation": "Screen not implemented; no way to open it from the app"
+  }
+}
