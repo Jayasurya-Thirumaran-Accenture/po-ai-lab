@@ -13,8 +13,18 @@ import contextlib
 import hashlib
 import json
 import re
+import sys
 import time
 import uuid
+
+# Print model output as UTF-8 regardless of the console code page. Without this, Windows
+# consoles (cp1252) crash with UnicodeEncodeError when a plan or result contains characters
+# such as the narrow no-break space (U+202F) that reasoning models often emit.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):
+        pass
 
 from langgraph.types import Command
 
