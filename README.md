@@ -1,6 +1,6 @@
 # po-ai-lab · AI-Assisted Delivery Lifecycle with LangChain Agents
-Role-based lab for **Product Owners, Scrum Masters and Analysts**. Companion repository to
-*PO_SM_Analyst_LangChain_Implementation_Guide_v4.html*. All data is synthetic.
+Role-based lab for **Product Owners, Scrum Masters and Analysts**. Companion repository to the
+PO/SM/Analyst LangChain implementation guide, which is distributed separately. All data is synthetic.
 
 Four LangChain agents, one per stage, run from the terminal:
 
