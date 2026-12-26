@@ -65,7 +65,7 @@ class Story(BaseModel):
     summary: str = Field(max_length=120)
     story: str = Field(description="As a <role>, I want <capability>, so that <benefit>")
     acceptance_criteria: list[str] = Field(min_length=3, max_length=6)
-    dependencies: Dependencies
+    dependencies: Dependencies = Field(default_factory=Dependencies)   # a story may have none
     estimate: Estimate
     traces_to: list[str] = Field(min_length=1, description="FR ids and Stage 1 rule ids")
 

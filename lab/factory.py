@@ -5,6 +5,7 @@ from langchain.agents.middleware import (HumanInTheLoopMiddleware, ModelCallLimi
                                          PIIMiddleware, ToolCallLimitMiddleware)
 from langchain.chat_models import init_chat_model
 from langgraph.checkpoint.memory import InMemorySaver
+from pydantic import BaseModel
 
 from lab import settings
 from lab.guards import GuardMiddleware, can_write
@@ -41,6 +42,12 @@ def _hardening() -> list:
 
 
 def build_agent(stage: str, tools: list, response_format=None, system_tool_names=frozenset()):
+    # Structured output via a tool call (ToolStrategy), not provider "json mode". json mode and tool
+    # calling cannot be combined on some providers (e.g. Groq returns 400); the tool strategy works
+    # wherever tool calling does, so the same schema-validated output is portable across providers.
+    if isinstance(response_format, type) and issubclass(response_format, BaseModel):
+        from langchain.agents.structured_output import ToolStrategy
+        response_format = ToolStrategy(response_format)
     gated = {t.name for t in tools if t.name in system_tool_names and can_write(t.name)}
     middleware = [
         ModelCallLimitMiddleware(run_limit=MAX_MODEL_CALLS, exit_behavior="end"),   # cost / loop budget
@@ -53,9 +60,12 @@ def build_agent(stage: str, tools: list, response_format=None, system_tool_names
     if gated:                                                                      # person approves each write
         middleware.append(HumanInTheLoopMiddleware(
             interrupt_on={n: {"allowed_decisions": ["approve", "reject"]} for n in gated}))
+    model_kwargs = dict(temperature=0,                             # repeatable runs
+                        timeout=settings.MODEL_TIMEOUT, max_retries=settings.MODEL_RETRIES)
+    if settings.MODEL_MAX_TOKENS:                                  # headroom for reasoning models
+        model_kwargs["max_tokens"] = settings.MODEL_MAX_TOKENS
     return create_agent(
-        model=init_chat_model(MODEL, temperature=0,                # repeatable runs
-                              timeout=settings.MODEL_TIMEOUT, max_retries=settings.MODEL_RETRIES),
+        model=init_chat_model(MODEL, **model_kwargs),
         tools=tools,
         system_prompt=system_prompt(stage),
         middleware=middleware,

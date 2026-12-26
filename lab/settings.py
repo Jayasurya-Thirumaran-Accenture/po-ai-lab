@@ -24,6 +24,10 @@ CACHE = os.getenv("LAB_CACHE", "false").lower() == "true"
 FALLBACK_MODEL = os.getenv("LAB_FALLBACK_MODEL", "").strip()
 MODEL_TIMEOUT = int(os.getenv("LAB_MODEL_TIMEOUT", "60"))
 MODEL_RETRIES = int(os.getenv("LAB_MODEL_RETRIES", "2"))
+# Max completion tokens per call. 0 = provider default. Raise it for reasoning models whose
+# reasoning + a large structured result (e.g. the Discovery object) can overrun the default and
+# truncate the JSON tool call. Groq gpt-oss models need this; set LAB_MODEL_MAX_TOKENS in .env.
+MODEL_MAX_TOKENS = int(os.getenv("LAB_MODEL_MAX_TOKENS", "0")) or None
 
 # Dataset folders: the capstone reuses the same tools on a second feature.
 SET = DATA / "capstone" if DATASET == "capstone" else DATA

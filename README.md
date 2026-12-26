@@ -71,6 +71,11 @@ These small changes make the repository runnable and safer; the guide's commands
 - `tools_online.py`: the Figma call is asynchronous (non-blocking).
 - `factory.py` / `cli.py`: optional Section 8.5 hardening (cache, timeout, retries, fallback) and a per-run log.
 - `trace_report.py` accepts an input path (core or capstone).
+- `factory.py`: structured output is produced with `ToolStrategy` (a tool call) instead of provider "json mode". JSON mode and tool calling cannot be combined on some providers (e.g. Groq returns HTTP 400); the tool strategy works wherever tool calling does, so the schema-validated output is portable across providers.
+- `settings.py` / `factory.py`: optional `LAB_MODEL_MAX_TOKENS` (0 = provider default). Raise it for reasoning models whose reasoning plus a large structured result (e.g. the Discovery object) can overrun the default and truncate the JSON tool call.
+- `schemas.Story`: `dependencies` defaults to empty, so a story with no dependencies validates (and strict server-side schema checks, as on Groq, do not reject it).
+
+Verified end-to-end against a live model (Groq `openai/gpt-oss-120b`, offline mode): Stage 1 discover + verify complete and detect the planted conflict, outdated pilot and FAQ-09 injection. Note for Windows: run the agents with UTF-8 stdout (`set PYTHONUTF8=1`, or PowerShell `$env:PYTHONUTF8=1`) so model output containing non-cp1252 characters prints instead of crashing. Smaller open models can be unreliable on the largest structured output (the Stage 2 story batch) and free provider tiers may rate-limit it; use a capable tool-calling model (the guide's `xai:grok-4.6`, or an `openai:`/`anthropic:` model) for a clean full run.
 
 ## Verify before a live session
 The safety logic, validators, data and demo app were checked without a model, and agent
