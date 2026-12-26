@@ -74,8 +74,16 @@ These small changes make the repository runnable and safer; the guide's commands
 - `factory.py`: structured output is produced with `ToolStrategy` (a tool call) instead of provider "json mode". JSON mode and tool calling cannot be combined on some providers (e.g. Groq returns HTTP 400); the tool strategy works wherever tool calling does, so the schema-validated output is portable across providers.
 - `settings.py` / `factory.py`: optional `LAB_MODEL_MAX_TOKENS` (0 = provider default). Raise it for reasoning models whose reasoning plus a large structured result (e.g. the Discovery object) can overrun the default and truncate the JSON tool call.
 - `schemas.Story`: `dependencies` defaults to empty, so a story with no dependencies validates (and strict server-side schema checks, as on Groq, do not reject it).
+- `tools_local.py`: the Jira-mock writers (`jira_create_issue`, `jira_link_issues`) hold a lock. The model can emit several write calls in one turn and LangChain may run them concurrently; without the lock the read-modify-write on `issues.json` interleaves and corrupts the file.
 
-Verified end-to-end against a live model (Groq `openai/gpt-oss-120b`, offline mode): Stage 1 discover + verify complete and detect the planted conflict, outdated pilot and FAQ-09 injection. Note for Windows: run the agents with UTF-8 stdout (`set PYTHONUTF8=1`, or PowerShell `$env:PYTHONUTF8=1`) so model output containing non-cp1252 characters prints instead of crashing. Smaller open models can be unreliable on the largest structured output (the Stage 2 story batch) and free provider tiers may rate-limit it; use a capable tool-calling model (the guide's `xai:grok-4.6`, or an `openai:`/`anthropic:` model) for a clean full run.
+Verified end-to-end against live models in offline mode. All four stages run clean on `xai:grok-4.6`:
+discovery (planted conflict, outdated pilot and FAQ-09 injection found; verifier ~86%), 30 stories at
+9/9 FR coverage published with dependency links, a 9-gap UI audit with remediation stories, and a
+traceability matrix. Set `LAB_MODEL_TIMEOUT` higher (e.g. 300) for reasoning models: the ~30-story
+batch exceeds the 60s default. Smaller open models (e.g. Groq `gpt-oss-120b`) do the smaller stages but
+are unreliable on the largest structured output, and free provider tiers rate-limit it; use a capable
+tool-calling model (the guide's `xai:grok-4.6`, or an `openai:`/`anthropic:` model) for a full run.
+The in-code UTF-8 stdout fix means Windows no longer needs `PYTHONUTF8=1`.
 
 ## Verify before a live session
 The safety logic, validators, data and demo app were checked without a model, and agent

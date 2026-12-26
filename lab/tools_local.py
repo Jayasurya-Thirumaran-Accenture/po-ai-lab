@@ -3,6 +3,7 @@ which the guard middleware only lets through when an approval matches."""
 import csv
 import json
 import re
+import threading
 
 from langchain.tools import tool
 
@@ -10,6 +11,10 @@ from lab.settings import DATA, OUT, SET
 
 LEGACY = SET / "legacy"
 JIRA = DATA / "jira-mock" / "issues.json"
+# The model may emit several write tool calls in one turn, which LangChain can run
+# concurrently. The mock does read-modify-write on the whole file, so serialize those
+# writes or interleaved writes corrupt issues.json.
+_JIRA_LOCK = threading.Lock()
 
 
 def _docs():
@@ -101,23 +106,25 @@ def jira_search(text: str) -> list[dict]:
 def jira_create_issue(project: str, issue_type: str, summary: str, description: str,
                       lab_id: str = "") -> dict:
     """WRITE. Create a Jira issue in the offline project. Requires an approved operation."""
-    issues = json.loads(JIRA.read_text(encoding="utf-8"))
-    key = f"{project}-{1000 + len(issues)}"
-    issues.append({"key": key, "type": issue_type, "summary": summary,
-                   "description": description, "lab_id": lab_id})
-    JIRA.write_text(json.dumps(issues, indent=2), encoding="utf-8")
+    with _JIRA_LOCK:
+        issues = json.loads(JIRA.read_text(encoding="utf-8"))
+        key = f"{project}-{1000 + len(issues)}"
+        issues.append({"key": key, "type": issue_type, "summary": summary,
+                       "description": description, "lab_id": lab_id})
+        JIRA.write_text(json.dumps(issues, indent=2), encoding="utf-8")
     return {"key": key, "lab_id": lab_id}
 
 
 @tool
 def jira_link_issues(inward: str, outward: str, link_type: str = "relates to") -> dict:
     """WRITE. Link two Jira issues in the offline project. Requires an approved operation."""
-    issues = json.loads(JIRA.read_text(encoding="utf-8"))
-    for i in issues:
-        if i["key"] == inward:
-            i.setdefault("links", []).append({"type": link_type, "key": outward})
-            JIRA.write_text(json.dumps(issues, indent=2), encoding="utf-8")
-            return {"linked": f"{inward} {link_type} {outward}"}
+    with _JIRA_LOCK:
+        issues = json.loads(JIRA.read_text(encoding="utf-8"))
+        for i in issues:
+            if i["key"] == inward:
+                i.setdefault("links", []).append({"type": link_type, "key": outward})
+                JIRA.write_text(json.dumps(issues, indent=2), encoding="utf-8")
+                return {"linked": f"{inward} {link_type} {outward}"}
     return {"error": f"{inward} not found"}
 
 
