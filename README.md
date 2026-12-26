@@ -78,8 +78,8 @@ These small changes make the repository runnable and safer; the guide's commands
 
 Verified end-to-end against live models in offline mode. All four stages run clean on `xai:grok-4.6`:
 discovery (planted conflict, outdated pilot and FAQ-09 injection found; verifier ~86%), 30 stories at
-9/9 FR coverage published with dependency links, a 9-gap UI audit with remediation stories, and a
-traceability matrix. Set `LAB_MODEL_TIMEOUT` higher (e.g. 300) for reasoning models: the ~30-story
+9/9 FR coverage published with dependency links, a UI audit that found the 7 planted gaps with
+remediation stories, and a traceability matrix. Set `LAB_MODEL_TIMEOUT` higher (e.g. 300) for reasoning models: the ~30-story
 batch exceeds the 60s default. Smaller open models (e.g. Groq `gpt-oss-120b`) do the smaller stages but
 are unreliable on the largest structured output, and free provider tiers rate-limit it; use a capable
 tool-calling model (the guide's `xai:grok-4.6`, or an `openai:`/`anthropic:` model) for a full run.
