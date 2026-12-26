@@ -118,11 +118,49 @@ stage produces its `out/` file with the planted findings (Gold conflict + FAQ-09
 9/9 FR coverage in Stage 2, 7 gaps in Stage 3, 4 traced + 2 true gaps in Stage 4). If the human-in-the-loop
 interrupt/resume shape differs in your version, adjust `review()` in `lab/cli.py`.
 
-### Online mode only (optional; the core lab is offline)
-1. `pip install fastmcp` (or `fastmcp-slim[client]`) — `langchain.mcp.MCPAdapter` needs a FastMCP client
-   that `langchain[mcp]` does not always pull in. Without it, online mode fails to import.
-2. Run `python -m lab.tools_online` to list Atlassian tools and how the gate classifies them; log one real
-   write call's `args` and adjust the gate if field names differ; pin `@playwright/mcp`.
-3. Use sandbox projects and synthetic data only. Never production credentials.
+### Online mode setup (optional; the core lab is offline and fully verified)
+`LAB_MODE` changes exactly one thing — where the tools read and write (`lab/cli.py` `tools_for`).
+The agents, prompts, model gateway, approval gate, human-in-the-loop, schemas, validators and `out/`
+files are identical in both modes. Online runs the **same approval gate against real services**, so
+writes still happen only in the `publish` stage and still pause for human approval — but they hit a
+**real Jira**. Use sandbox projects and synthetic data only; never production credentials.
+
+| Capability | Offline (default) | Online (`LAB_MODE=online`) |
+|---|---|---|
+| Docs / search | `lab-data/legacy`, `lab-data/requirements` | Atlassian Rovo MCP (Confluence/Jira search) |
+| Jira read/write | mock `lab-data/jira-mock/issues.json` | Atlassian Rovo MCP (real Jira project) |
+| UI audit (Stage 3) | `lab-data/app-capture/captures.json` | Playwright MCP drives a browser on the running app |
+| Figma design values | `lab-data/figma/LCO-frames.json` | Figma REST API (read-only) |
+
+**1. Python dependency (easy to miss):** `pip install fastmcp` (or `fastmcp-slim[client]`).
+`langchain.mcp.MCPAdapter` needs a FastMCP client that `langchain[mcp]` does not always pull in;
+without it, online mode fails to import.
+
+**2. Atlassian (Jira + Confluence)** — set in `.env`:
+- a **sandbox** Atlassian Cloud site (never production), with a target Jira project and Confluence space;
+- `ATLASSIAN_EMAIL` = your account email;
+- `ATLASSIAN_API_TOKEN` = a token from id.atlassian.com, scoped read/write/search on `:jira` and
+  `:confluence` (least privilege);
+- your org must allow the Atlassian Rovo MCP app and reach `https://mcp.atlassian.com/v2/mcp`.
+
+**3. Figma (read-only)** — set in `.env`:
+- `FIGMA_TOKEN` = personal access token, read-only *file content* scope;
+- `FIGMA_FILE_KEY` = the approved design file's key (from its URL). The frame node ids are in
+  `lab-data/figma/LCO-frames.json` → `_meta.node_ids`.
+
+**4. Playwright MCP (Stage 3 `ux-audit`):** Node 20+ and `npx @playwright/mcp` (first run downloads
+browser binaries). **Pin the version** your trainer tested instead of `@latest`. The demo app must be
+running at `LAB_APP_URL` (`cd lab-data/app && npm install && npm run dev`). `ux-audit` online uses
+Figma + Playwright only; `stories`/`trace`/`verify`/`publish` use the Atlassian MCP.
+
+**5. Model key:** same as offline (e.g. `XAI_API_KEY`); not online-specific.
+**Optional LangSmith tracing:** only if your org approves it — `LANGSMITH_TRACING=true`,
+`LANGSMITH_API_KEY`, `LANGSMITH_PROJECT`.
+
+**Verify before a live online run.** Online was not exercised end-to-end when this repository was
+generated (offline is the verified path), and the MCPAdapter config shape, Atlassian tool names and
+Playwright flags change between releases. Run `python -m lab.tools_online` first: it lists the real
+Atlassian tools and how the gate classifies each as READ vs WRITE. If a write is misclassified
+(names/fields differ), adjust `split_tools` in `lab/guards.py` **before** any live publish.
 
 Reset between groups: `python tools/reset_lab.py`.
